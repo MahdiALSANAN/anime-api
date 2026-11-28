@@ -14,6 +14,18 @@ from src.providers import _race as provider_race
 router = APIRouter()
 
 
+@router.get("/witanime/test/{slug}/{episode}")
+async def test_witanime_manifest(slug: str, episode: int):
+    """Diagnostic only: test the page-session POST used by WitAnime."""
+    from src.providers.witanime import fetch_source_manifest
+    try:
+        return await fetch_source_manifest(slug, episode)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"WitAnime test failed: {exc}")
+
+
 @router.get("/search")
 async def search_anime(
     query: str,
