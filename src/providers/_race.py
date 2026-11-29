@@ -10,8 +10,9 @@ RANKING = [
     "kaa", "anibd", "animegg", "mkissa", "animeonsen",
 ]
 
-# قائمة المزوّدين العرب — anime3rb أولاً لأن stream extraction يعمل بدون JS
-AR_RANKING = ["anime3rb", "anime4up"]
+# قائمة المزوّدين العرب — WitAnime هو المصدر العربي الوحيد المعتمد.
+# ملفات anime3rb / anime4up باقية في المشروع لكنها لا تُستدعى في المسار العربي.
+AR_RANKING = ["witanime"]
 
 WATCH_TIMEOUT = 75.0
 EPISODES_TIMEOUT = 60.0
@@ -199,14 +200,17 @@ async def merged_episodes(anilist_id: int) -> dict | None:
     ctx = await build_ctx(anilist_id)
     results = await asyncio.gather(*[_episodes_one(mod, name, anilist_id, ctx) for name, mod in mods])
 
+    mod_lang = {name: getattr(mod, "LANG", None) for name, mod in mods}
     merged = {}
     for name, data in results:
         if not data:
             continue
-        meta = data.get("meta") or {}
         if name not in AR_RANKING:
             continue
-        if meta.get("lang") != "ar":
+        # المزوّد يعلن لغته إما في data["meta"]["lang"] أو في ثابت LANG داخل الملف
+        meta = data.get("meta") or {}
+        lang = meta.get("lang") or mod_lang.get(name)
+        if lang != "ar":
             continue
         merged[name] = data
 
@@ -236,4 +240,6 @@ def providers_status() -> dict:
         "ranking": RANKING,
         "available": [name for name, _ in providers()],
         "latency": latency_table(),
+        "arRanking": AR_RANKING,
+        "arAvailable": [name for name, _ in ar_providers()],
     }
