@@ -606,6 +606,13 @@ async def extract_simple(
     except Exception as e:
         print(f"[KUHI API] native race failed, falling back to pipe: {e}")
 
+    # المسار العربي محصور في AR_RANKING (WitAnime فقط) — لا نرجع لمصادر إنجليزية
+    if lang == "ar":
+        raise HTTPException(
+            status_code=404,
+            detail=f"no Arabic streams available from server-side providers for episode {episode}",
+        )
+
     data = await fetch_raw_episodes(anilist_id)
     providers = data.get("providers", {})
 
