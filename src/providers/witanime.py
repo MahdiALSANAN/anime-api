@@ -10,6 +10,8 @@ from urllib.parse import urljoin
 
 import httpx
 
+NAME = "witanime"
+LANG = "ar"
 BASE_URL = "https://witanime.site"
 UA = (
     "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) "
@@ -99,3 +101,29 @@ async def fetch_source_manifest(slug: str, episode: int) -> dict:
         "download_groups": list(downloads.keys()) if isinstance(downloads, dict) else [],
         "message": "Manifest received. Player token resolution has not been tested.",
     }
+
+
+# ---------------------------------------------------------------------------
+# Provider interface used by src/providers/_race.py
+#
+# WitAnime denies watch pages to server-side requests (HTTP 403 from the site
+# itself) and its robots.txt disallows automated agents. We therefore do not
+# scrape it from the server. Arabic playback happens in the iOS app, which
+# opens WitAnime's own watch page for the episode inside the in-app player
+# area. These functions return empty results so the race degrades cleanly
+# instead of raising AttributeError.
+# ---------------------------------------------------------------------------
+
+SERVER_SIDE_DISABLED_REASON = (
+    "WitAnime blocks server-side access; playback is handled in-app via the site's own page"
+)
+
+
+async def get_episodes(anilist_id: int, ctx: dict) -> dict:
+    print(f"[WITANIME] get_episodes skipped (AniList={anilist_id}): {SERVER_SIDE_DISABLED_REASON}", flush=True)
+    return {}
+
+
+async def watch(anilist_id: int, audio: str, ep: int, ctx: dict) -> list[dict]:
+    print(f"[WITANIME] watch skipped (AniList={anilist_id}, episode={ep}): {SERVER_SIDE_DISABLED_REASON}", flush=True)
+    return []
