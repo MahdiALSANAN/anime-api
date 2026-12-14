@@ -16,7 +16,8 @@ const schema = z.object({
   WEATHERAPI_KEY: z.string().min(1).optional(),
 
   // Places / Maps (server key — restrict by API + IP in Google Cloud Console)
-  PLACES_PROVIDER: z.enum(["google", "osm", "auto"]).default("auto"),
+  PLACES_PROVIDER: z.enum(["google", "geoapify", "osm", "auto"]).default("auto"),
+  GEOAPIFY_API_KEY: z.string().min(1).optional(),
   GOOGLE_MAPS_SERVER_KEY: z.string().min(1).optional(),
   GOOGLE_PLACES_FIELD_TIER: z.enum(["pro", "enterprise"]).default("enterprise"),
   GOOGLE_ROUTES_ENABLED: z

@@ -21,6 +21,14 @@
 2. بعد الاشتراك ستحصل على API key — ضعه في `OPEN_METEO_API_KEY`. سيتحول التطبيق تلقائياً إلى خوادم `customer-*.open-meteo.com`.
 3. اذكر المصدر (CC BY 4.0) — موجود في الفوتر وبطاقة الطقس.
 
+## Geoapify (الأماكن — موصى به للبداية)
+1. سجّل في https://myprojects.geoapify.com (بدون بطاقة).
+2. أنشئ مشروعاً وانسخ API Key.
+3. ضعه في `GEOAPIFY_API_KEY` (سري — في الخادم فقط، ليس `NEXT_PUBLIC_`).
+- الخطة المجانية: 3,000 طلب يومياً. النتائج تُخزَّن مؤقتاً ساعات لتقليل الاستهلاك.
+- الإسناد «Powered by Geoapify» و«© OpenStreetMap contributors» يظهر تلقائياً في الموقع.
+- عند وجود مفتاح Google يُستخدم Google أولاً ثم Geoapify ثم OpenStreetMap.
+
 ## Google Maps Platform
 1. https://console.cloud.google.com → أنشئ مشروعاً وفعّل الفوترة (Billing).
 2. APIs & Services → Library: فعّل **Places API (New)**، **Geocoding API**، **Routes API** (اختياري)، **Maps JavaScript API**.

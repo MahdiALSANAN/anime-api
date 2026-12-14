@@ -38,7 +38,7 @@ export default function PrivacyPage() {
       <h2>7. الجهات الخارجية</h2>
       <ul>
         <li>Open-Meteo (بيانات الطقس) — نرسل إحداثيات مقرّبة فقط.</li>
-        <li>Google Maps Platform أو OpenStreetMap (بيانات الأماكن والخرائط).</li>
+        <li>Google Maps Platform أو Geoapify أو OpenStreetMap (بيانات الأماكن والخرائط). نرسل لها إحداثيات تقريبية للبحث فقط.</li>
         <li>Supabase (قاعدة البيانات والمصادقة).</li>
         <li>Google Analytics وAdSense بعد موافقتك فقط.</li>
       </ul>

@@ -100,7 +100,8 @@ async function Dashboard() {
           ))}
           <Status ok={Boolean(wx[0].commercialKey)} label="مفتاح Open-Meteo التجاري" />
           <Status ok={pl.google} label={`Google Places (${pl.googleTier})`} />
-          <Status ok={pl.osm} label="OpenStreetMap" />
+          <Status ok={pl.geoapify} label="Geoapify (أماكن OpenStreetMap)" />
+          <Status ok={pl.osm} label="OpenStreetMap Overpass (احتياطي)" />
           <Status ok={pl.routes} label="Google Routes" />
           <Status ok={Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY)} label="خرائط Google" />
           <Status ok={Boolean(process.env.NEXT_PUBLIC_ADSENSE_CLIENT)} label="AdSense" />

@@ -80,16 +80,33 @@ function escapeRegex(s: string) {
   return s.replace(/[\\"^$.|?*+()[\]{}]/g, "\\$&").slice(0, 60);
 }
 
+// Public Overpass servers allow about two concurrent queries per IP: queue the rest.
+const MAX_CONCURRENT = 2;
+let active = 0;
+const waiting: (() => void)[] = [];
+async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= MAX_CONCURRENT) await new Promise<void>((resolve) => waiting.push(resolve));
+  active++;
+  try {
+    return await fn();
+  } finally {
+    active--;
+    waiting.shift()?.();
+  }
+}
+
 export function createOsmProvider(url = DEFAULT_URL, userAgent = "JAWAK/1.0"): PlacesProvider {
   async function run(query: string): Promise<OsmElement[]> {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": userAgent, Accept: "application/json" },
-      body: new URLSearchParams({ data: query }),
-      signal: AbortSignal.timeout(25000),
+    return withSlot(async () => {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": userAgent, Accept: "application/json" },
+        body: new URLSearchParams({ data: query }),
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!res.ok) throw new PlacesError("osm", `HTTP ${res.status}`, res.status);
+      return ((await res.json()) as { elements?: OsmElement[] }).elements ?? [];
     });
-    if (!res.ok) throw new PlacesError("osm", `HTTP ${res.status}`, res.status);
-    return ((await res.json()) as { elements?: OsmElement[] }).elements ?? [];
   }
 
   const finish = (els: OsmElement[], center: { lat: number; lon: number } | undefined, category: string | undefined, max: number, radiusKm?: number) => {

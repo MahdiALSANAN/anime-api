@@ -1,6 +1,6 @@
 import type { LatLon } from "@/lib/geo/types";
 
-export type PlacesProviderId = "google" | "osm";
+export type PlacesProviderId = "google" | "geoapify" | "osm";
 
 export interface PhotoRef {
   /** Provider-specific photo reference; fetched through /api/places/photo (key stays server-side). */
@@ -15,7 +15,7 @@ export interface PhotoRef {
  * missing ratings, hours or prices stay undefined and are never estimated.
  */
 export interface Place {
-  /** Provider-prefixed id, e.g. "g:ChIJ…" or "osm:node/123". */
+  /** Provider-prefixed id, e.g. "g:ChIJ…", "geo:51f0…" or "osm:node/123". */
   id: string;
   provider: PlacesProviderId;
   name: string;

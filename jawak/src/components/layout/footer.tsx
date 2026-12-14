@@ -86,7 +86,7 @@ export function Footer() {
             <a className="underline" href={GEO_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer">
               {GEO_ATTRIBUTION.name}
             </a>{" "}
-            ({GEO_ATTRIBUTION.license}) · بيانات الأماكن: Google Maps / © OpenStreetMap contributors
+            ({GEO_ATTRIBUTION.license}) · بيانات الأماكن: Google Maps / © OpenStreetMap contributors · Powered by Geoapify
           </p>
         </Container>
       </div>

@@ -46,4 +46,4 @@ npm run dev                    # http://localhost:3000
 ## مصادر البيانات والتراخيص
 - الطقس: [Open-Meteo](https://open-meteo.com) — CC BY 4.0 (الاستخدام التجاري يتطلب اشتراكاً).
 - المدن: [Countries States Cities Database](https://github.com/dr5hn/countries-states-cities-database) — ODbL-1.0، مع تصحيحات تحريرية مُعلَّمة.
-- الأماكن: Google Places API (New) — لا نخزن إلا معرّف المكان؛ أو OpenStreetMap — ODbL.
+- الأماكن: Google Places API (New) — لا نخزن إلا معرّف المكان؛ أو Geoapify (بيانات OpenStreetMap، خطة مجانية 3,000 طلب يومياً)؛ أو OpenStreetMap Overpass — ODbL.
