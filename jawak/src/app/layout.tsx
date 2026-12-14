@@ -51,8 +51,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
-      <body className="flex min-h-dvh flex-col font-sans antialiased">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:right-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
+      <body className="flex min-h-dvh flex-col overflow-x-clip font-sans antialiased">
+        <a href="#main" className="sr-only fixed top-2 right-2 focus:not-sr-only focus:top-2 focus:right-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
           تخطَّ إلى المحتوى
         </a>
         <Header />

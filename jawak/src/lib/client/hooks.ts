@@ -47,7 +47,8 @@ const REFRESH_MS = 15 * 60 * 1000;
  */
 export function useOutlook(point: { lat: number; lon: number } | null | undefined, initial?: Outlook | null) {
   const [state, setState] = useState<OutlookState>(initial ? { status: "ready", outlook: initial, error: null } : { status: "idle", outlook: null, error: null });
-  const lastFetch = useRef(initial ? Date.now() : 0);
+  // Server-rendered data counts as fetched when the provider data was fetched.
+  const lastFetch = useRef(initial ? initial.forecast.meta.fetchedAt : 0);
   const key = point ? `${point.lat.toFixed(3)},${point.lon.toFixed(3)}` : null;
 
   const load = useCallback(

@@ -29,7 +29,7 @@ export default function HomePage() {
         }}
       />
       <Hero />
-      <Container className="-mt-12 space-y-14 pb-16 sm:-mt-16">
+      <Container className="relative z-10 -mt-12 space-y-14 pb-16 sm:-mt-16">
         <HomeLive />
         <section aria-labelledby="gulf-title">
           <SectionHeader id="gulf-title" title="استكشف مدن الخليج" icon="Globe" subtitle="الطقس والأماكن لأكثر من 100 مدينة في دول الخليج الست" />

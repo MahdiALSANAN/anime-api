@@ -224,8 +224,24 @@ export function mapForecast(
   };
 }
 
+// At most a few concurrent upstream calls per server instance (protects the provider's
+// per-minute limits during builds and traffic spikes).
+const MAX_CONCURRENT = 4;
+let active = 0;
+const waiting: (() => void)[] = [];
+async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= MAX_CONCURRENT) await new Promise<void>((r) => waiting.push(r));
+  active++;
+  try {
+    return await fn();
+  } finally {
+    active--;
+    waiting.shift()?.();
+  }
+}
+
 async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(9000), headers: { Accept: "application/json" } });
+  const res = await withSlot(() => fetch(url, { signal: AbortSignal.timeout(9000), headers: { Accept: "application/json" } }));
   if (!res.ok) {
     let reason = res.statusText;
     try {

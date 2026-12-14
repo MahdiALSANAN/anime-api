@@ -108,9 +108,8 @@ body {
 
 /* Numbers (temperatures, scores) read better in tabular latin digits. */
 .num {
+  /* Latin digits read correctly inside Arabic text; do not force LTR (it would reverse ranges like «5:00 م – 9:00 م»). */
   font-variant-numeric: tabular-nums;
-  direction: ltr;
-  unicode-bidi: isolate;
 }
 
 .skeleton {

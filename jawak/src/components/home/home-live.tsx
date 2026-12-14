@@ -13,14 +13,9 @@ import { LiveOutlook } from "@/components/weather/live-outlook";
 import { getCapital, getCity, nearbyCities } from "@/lib/geo/data";
 import { formatDistanceAr } from "@/lib/geo/distance";
 import { cityPath } from "@/lib/geo/urls";
-import type { Outlook } from "@/lib/outlook";
-import type { WeatherContext } from "@/lib/places/suitability";
+import { outlookWeatherContext } from "@/lib/places/suitability";
 
 const DEFAULT_CITY = getCapital("saudi")!;
-
-export function weatherContext(outlook: Outlook): WeatherContext {
-  return { now: Object.fromEntries(outlook.scores.map((s) => [s.activity, s])), bestStartHour: outlook.bestStartHour };
-}
 
 /** Home sections 3–11: everything that depends on the user's location. */
 export function HomeLive() {
@@ -44,7 +39,7 @@ export function HomeLive() {
 
       <LiveOutlook point={point} label={label}>
         {(outlook) => {
-          const wx = weatherContext(outlook);
+          const wx = outlookWeatherContext(outlook);
           const general = outlook.scores.find((s) => s.activity === "general")?.score ?? null;
           const badWeather = general != null && general < 50;
           return (

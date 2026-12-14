@@ -77,9 +77,9 @@ export function BestTimePanel({ outlook, initial = "general", activities }: { ou
           {best && best.slots.length > 0 && (
             <div className="mt-4">
               <h3 className="mb-2 text-sm font-semibold text-muted">التقييم بالساعة</h3>
-              <div className="no-scrollbar flex h-24 items-end gap-0.5 overflow-x-auto" aria-hidden="true">
+              <div className="flex h-24 items-end gap-0.5" aria-hidden="true">
                 {best.slots.map((s) => (
-                  <div key={s.epoch} className="flex w-3.5 shrink-0 flex-col items-center justify-end">
+                  <div key={s.epoch} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
                     <div
                       className={clsx("w-full rounded-t", s.score >= 80 ? "bg-teal-400" : s.score >= 65 ? "bg-sky-400" : s.score >= 50 ? "bg-sun-400" : s.score >= 35 ? "bg-orange-400" : "bg-coral-500")}
                       style={{ height: `${Math.max(6, s.score)}%` }}
@@ -88,7 +88,7 @@ export function BestTimePanel({ outlook, initial = "general", activities }: { ou
                   </div>
                 ))}
               </div>
-              <div className="num mt-1 flex justify-between text-[11px] text-muted">
+              <div className="mt-1 flex justify-between text-[11px] text-muted">
                 <span>الآن</span>
                 <span>بعد {best.slots.length} ساعة</span>
               </div>

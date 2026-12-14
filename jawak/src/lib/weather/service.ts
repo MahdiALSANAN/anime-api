@@ -5,7 +5,7 @@ import { roundCoord } from "@/lib/geo/distance";
 import { logEvent } from "@/lib/observability/log";
 import { createOpenMeteoProvider } from "./providers/open-meteo";
 import { createWeatherApiProvider } from "./providers/weatherapi";
-import type { Forecast, WeatherProvider } from "./types";
+import { ProviderError, type Forecast, type WeatherProvider } from "./types";
 
 /**
  * Weather service: provider selection, fallback and caching.
@@ -29,16 +29,36 @@ function providerById(id: string): WeatherProvider | null {
   }
 }
 
-async function fetchForecastCached(providerId: string, lat: number, lon: number, days: number, marine: boolean): Promise<Forecast> {
+type Fetched = { ok: true; data: Forecast } | { ok: false; error: string; status?: number };
+
+/**
+ * Returns a value instead of throwing: errors thrown inside "use cache" lose their details in
+ * production. Failures are cached for seconds only, successes with the "weather" profile.
+ */
+async function fetchForecastCached(providerId: string, lat: number, lon: number, days: number, marine: boolean): Promise<Fetched> {
   "use cache";
-  cacheLife("weather");
   cacheTag("weather", `weather:${lat},${lon}`);
   const provider = providerById(providerId);
-  if (!provider) throw new Error(`weather provider ${providerId} is not configured`);
-  return provider.getForecast({ lat, lon, days, marine });
+  if (!provider) {
+    cacheLife("seconds");
+    return { ok: false, error: `weather provider ${providerId} is not configured` };
+  }
+  try {
+    const data = await provider.getForecast({ lat, lon, days, marine });
+    cacheLife("weather");
+    return { ok: true, data };
+  } catch (err) {
+    cacheLife("seconds");
+    return { ok: false, error: err instanceof Error ? err.message : String(err), status: err instanceof ProviderError ? err.status : undefined };
+  }
 }
 
 export type ForecastResult = { ok: true; data: Forecast } | { ok: false; error: string };
+
+/** Simple circuit breaker: after a rate-limit (429) or auth error, skip that provider for a while. */
+const cooldownUntil = new Map<string, number>();
+const nowMs = () => performance.timeOrigin + performance.now();
+const COOLDOWN_MS: Record<number, number> = { 429: 10 * 60_000, 401: 30 * 60_000, 403: 30 * 60_000 };
 
 export async function getForecast(
   lat: number,
@@ -54,13 +74,17 @@ export async function getForecast(
   );
   let lastError = "no weather provider configured";
   for (const id of chain) {
-    try {
-      const data = await fetchForecastCached(id, rLat, rLon, days, marine);
-      return { ok: true, data };
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err);
-      logEvent("error", "weather.provider_failed", { provider: id, error: lastError });
+    // Not during `next build`: prerendering renders each page twice and both passes must
+    // call the same cached functions.
+    if (process.env.NEXT_PHASE !== "phase-production-build" && (cooldownUntil.get(id) ?? 0) > nowMs()) {
+      lastError = `${id} temporarily paused after provider errors`;
+      continue;
     }
+    const r = await fetchForecastCached(id, rLat, rLon, days, marine);
+    if (r.ok) return r;
+    lastError = r.error;
+    if (r.status && COOLDOWN_MS[r.status]) cooldownUntil.set(id, nowMs() + COOLDOWN_MS[r.status]);
+    logEvent("error", "weather.provider_failed", { provider: id, status: r.status ?? null, error: lastError });
   }
   return { ok: false, error: lastError };
 }

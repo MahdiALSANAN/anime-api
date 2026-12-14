@@ -54,3 +54,8 @@ export function suitabilityTag(place: Place, ctx: WeatherContext | null): Suitab
 }
 
 export const PRICE_LABEL_AR = ["مجاني", "رخيص", "متوسط", "مرتفع", "مرتفع جداً"];
+
+/** Build the suitability context from a full outlook. */
+export function outlookWeatherContext(outlook: { scores: ActivityScore[]; bestStartHour: Partial<Record<string, number>> }): WeatherContext {
+  return { now: Object.fromEntries(outlook.scores.map((s) => [s.activity, s])), bestStartHour: outlook.bestStartHour };
+}
