@@ -26,7 +26,7 @@ export default function AboutPage() {
       </ul>
       <h2>مصادر البيانات</h2>
       <p>
-        الطقس من <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (ترخيص CC BY 4.0)، والأماكن من Google Maps Platform أو OpenStreetMap حسب الإعداد، وقائمة المدن مبنية على قاعدة بيانات Countries States Cities (ترخيص ODbL) مع مراجعة تحريرية.
+        الطقس من <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (ترخيص CC BY 4.0)، والأماكن من Google Maps Platform أو Geoapify (بيانات OpenStreetMap) حسب الإعداد، وقائمة المدن مبنية على قاعدة بيانات Countries States Cities (ترخيص ODbL) مع مراجعة تحريرية.
       </p>
     </ProsePage>
   );

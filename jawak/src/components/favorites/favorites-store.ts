@@ -38,7 +38,7 @@ async function syncRemote(op: "add" | "remove", f: Omit<Favorite, "savedAt">) {
   if (!data.user) return;
   if (op === "add") {
     await sb.from("user_favorites").upsert(
-      { user_id: data.user.id, kind: f.kind, ref: f.ref, category: f.category ?? null, osm_name: f.ref.startsWith("osm:") ? (f.name ?? null) : null },
+      { user_id: data.user.id, kind: f.kind, ref: f.ref, category: f.category ?? null, osm_name: /^(osm|geo):/.test(f.ref) ? (f.name ?? null) : null },
       { onConflict: "user_id,kind,ref", ignoreDuplicates: true },
     );
   } else {
@@ -80,7 +80,7 @@ export async function mergeRemoteFavorites() {
   const missing = local.filter((l) => !remote.some((r) => r.kind === l.kind && r.ref === l.ref));
   if (missing.length) {
     await sb.from("user_favorites").upsert(
-      missing.map((m) => ({ user_id: u.user!.id, kind: m.kind, ref: m.ref, category: m.category ?? null, osm_name: m.ref.startsWith("osm:") ? (m.name ?? null) : null })),
+      missing.map((m) => ({ user_id: u.user!.id, kind: m.kind, ref: m.ref, category: m.category ?? null, osm_name: /^(osm|geo):/.test(m.ref) ? (m.name ?? null) : null })),
       { onConflict: "user_id,kind,ref", ignoreDuplicates: true },
     );
   }
